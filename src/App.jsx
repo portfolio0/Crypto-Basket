@@ -5,7 +5,6 @@ import Coin from "./pages/coin/Coin";
 import Features from "./pages/features/Features";
 import Home from "./pages/home/Home";
 import NotFound from "./pages/notfound/NotFound";
-import Pricing from "./pages/pricing/Pricing";
 
 function App() {
   return (
@@ -16,7 +15,6 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/coin/:coinid" element={<Coin />} />
           <Route path="/features" element={<Features />} />
-          <Route path="/pricing" element={<Pricing />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

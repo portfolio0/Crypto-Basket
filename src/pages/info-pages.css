@@ -37,11 +37,6 @@
   gap: 10px;
 }
 
-.info-card.featured {
-  border-color: #9e63ff;
-  background: linear-gradient(rgba(121, 39, 255, 0.25), rgba(65, 16, 138, 0.2));
-}
-
 .info-card h2 {
   font-size: 20px;
   font-weight: 600;
@@ -51,30 +46,6 @@
   color: #d6d6e6;
   line-height: 1.5;
   font-size: 15px;
-}
-
-.price-tag {
-  font-size: 28px;
-  font-weight: 600;
-  color: white;
-  margin: 4px 0 8px;
-}
-
-.price-tag span {
-  font-size: 14px;
-  font-weight: 400;
-  color: #bcbcd4;
-}
-
-.pricing-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 8px 0 18px;
-  color: #e3e3ef;
-  font-size: 14px;
-  flex: 1;
 }
 
 .info-cta {

@@ -8,7 +8,6 @@ A frontend-only cryptocurrency market tracker built with React, Vite, React Rout
 - **Instant Search:** Filter live by coin name or ticker symbol (e.g., `BTC`, `ETH`) with autocomplete suggestions.
 - **Multi-Currency Conversion:** Switch between `USD ($)`, `EUR (€)`, and `INR (₹)` across all prices, metrics, and charts.
 - **Coin Detail & Charts:** Interactive historical price charts (`24H`, `7D`, `10D`, `30D`, `90D`, `1Y`) plus rank, market cap, 24h volume, 24h high/low, all-time high, and circulating supply.
-- **Client-Side Profile Modal:** Save local display preferences in browser `localStorage` with zero backend dependencies.
 
 ## Getting Started
 
