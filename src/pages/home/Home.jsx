@@ -1,93 +1,180 @@
-import React, { useContext, useEffect, useState } from "react";
-import "./home.css";
-import { Coincontext } from "../../components/context/Coincontext";
+import { useId, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useCoinContext } from "../../components/context/coinContext";
+import { formatCurrency, formatPercentage } from "../../utils/formatters";
+import "./home.css";
+
+const PAGE_STEP = 10;
 
 const Home = () => {
-  const { allcoin, currency } = useContext(Coincontext);
-  const [displayCoin, setDisplayCoin] = useState([]);
+  const { allcoin, currency, loading, error, retryFetch } = useCoinContext();
+  const [input, setInput] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
+  const datalistId = useId();
 
-  const [input, setinput] = useState("");
-
-  const inputhandler = (event) => {
-    setinput(event.target.value);
-    if (event.target.value === "") {
-      setDisplayCoin(allcoin);
+  const filteredCoins = useMemo(() => {
+    const query = input.trim().toLowerCase();
+    if (!query) {
+      return allcoin;
     }
-  };
-  const searchhandler = (event) => {
-    event.preventDefault();
-    const coins = allcoin.filter((item) =>
-      item.name.toLowerCase().includes(input.toLowerCase())
+    return allcoin.filter(
+      (item) =>
+        item.name?.toLowerCase().includes(query) ||
+        item.symbol?.toLowerCase().includes(query)
     );
-    setDisplayCoin(coins);
+  }, [allcoin, input]);
+
+  const displayedCoins = useMemo(
+    () => filteredCoins.slice(0, visibleCount),
+    [filteredCoins, visibleCount]
+  );
+
+  const handleInputChange = (event) => {
+    setInput(event.target.value);
+    setVisibleCount(PAGE_STEP);
   };
 
-  useEffect(() => {
-    setDisplayCoin(allcoin);
-  }, [allcoin]);
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+  };
+
+  const handleClear = () => {
+    setInput("");
+    setVisibleCount(PAGE_STEP);
+  };
 
   return (
     <div className="home">
-      <div className="hero">
+      <section className="hero">
         <h1>
           Largest
           <br /> Crypto Market Place
         </h1>
         <p>
-          Welcome to the world's largest cryptocurrency marketplace Sign up to
-          explore more about cryptos.
+          Welcome to the world&apos;s cryptocurrency marketplace. Track live prices,
+          market caps, and historical trends in real time.
         </p>
-        <form onSubmit={searchhandler}>
+
+        <form onSubmit={handleSearchSubmit} role="search" aria-label="Search cryptocurrencies">
           <input
             type="text"
-            onChange={inputhandler}
+            onChange={handleInputChange}
             value={input}
-            placeholder="search crypto......"
-            required
-            list="coinlist"
+            placeholder="Search crypto by name or symbol (e.g. BTC)..."
+            aria-label="Search cryptocurrencies"
+            list={datalistId}
           />
-          <datalist id="coinlist">
-            {allcoin.map((item, index) => (
-              <option value={item.name} key={index}></option>
+          {input && (
+            <button
+              type="button"
+              className="clear-btn"
+              onClick={handleClear}
+              aria-label="Clear search"
+            >
+              ✕
+            </button>
+          )}
+          <datalist id={datalistId}>
+            {allcoin.map((item) => (
+              <option value={item.name} key={item.id}>
+                {item.symbol?.toUpperCase()}
+              </option>
             ))}
           </datalist>
-
           <button type="submit">Search</button>
         </form>
-      </div>
-      <div className="crypto-table">
-        <div className="table-layout">
-          <p>#</p>
-          <p>Coins</p>
-          <p>Price</p>
-          <p style={{ textAlign: "center" }}>24H Change</p>
-          <p className="market-cap">Market Cap</p>
-        </div>
-        {displayCoin.slice(0, 10).map((item, index) => (
-          <Link to={`/coin/${item.id}`} className="table-layout" key={index}>
-            <p>{item.market_cap_rank}</p>
-            <div>
-              <img src={item.image} alt="" />
-              <p>{item.name + " - " + item.symbol}</p>
+      </section>
+
+      <section className="crypto-table-section" aria-label="Cryptocurrency market list">
+        {error && (
+          <div className="status-banner error-banner" role="alert">
+            <p>{error}</p>
+            <button type="button" onClick={retryFetch}>
+              Retry
+            </button>
+          </div>
+        )}
+
+        <div className="crypto-table">
+          <div className="table-layout table-header">
+            <p>#</p>
+            <p>Coins</p>
+            <p>Price</p>
+            <p className="change-col">24H Change</p>
+            <p className="market-cap">Market Cap</p>
+          </div>
+
+          {loading && allcoin.length === 0 ? (
+            <div className="table-status">Loading live market prices...</div>
+          ) : displayedCoins.length === 0 ? (
+            <div className="table-status">
+              <p>No cryptocurrencies matched &ldquo;{input}&rdquo;.</p>
+              {input && (
+                <button type="button" className="reset-search-btn" onClick={handleClear}>
+                  Show all coins
+                </button>
+              )}
             </div>
-            <p>
-              {currency.symbol} {item.current_price.toLocaleString()}
-            </p>
-            <p
-              className={
-                item.price_change_percentage_24h <= 0 ? "red" : "green"
-              }
-            >
-              {Math.floor(item.price_change_percentage_24h) * 100}
-            </p>
-            <p className="market-cap">
-              {currency.symbol}
-              {item.market_cap.toLocaleString()}
-            </p>
-          </Link>
-        ))}
-      </div>
+          ) : (
+            displayedCoins.map((item) => {
+              const change = item.price_change_percentage_24h;
+              const changeClass =
+                typeof change !== "number"
+                  ? "neutral"
+                  : change < 0
+                    ? "red"
+                    : "green";
+
+              return (
+                <Link
+                  to={`/coin/${item.id}`}
+                  className="table-layout table-row"
+                  key={item.id}
+                >
+                  <p>{item.market_cap_rank ?? "—"}</p>
+                  <div className="coin-cell">
+                    <img src={item.image} alt={`${item.name} logo`} />
+                    <p>
+                      {item.name} - {item.symbol?.toUpperCase()}
+                    </p>
+                  </div>
+                  <p>{formatCurrency(item.current_price, currency)}</p>
+                  <p className={`change-col ${changeClass}`}>
+                    {formatPercentage(change)}
+                  </p>
+                  <p className="market-cap">
+                    {formatCurrency(item.market_cap, currency)}
+                  </p>
+                </Link>
+              );
+            })
+          )}
+        </div>
+
+        {!loading && filteredCoins.length > PAGE_STEP && (
+          <div className="table-pagination">
+            {visibleCount < filteredCoins.length ? (
+              <button
+                type="button"
+                className="load-more-btn"
+                onClick={() =>
+                  setVisibleCount((prev) => Math.min(prev + 15, filteredCoins.length))
+                }
+              >
+                Show more ({displayedCoins.length} of {filteredCoins.length})
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="load-more-btn"
+                onClick={() => setVisibleCount(PAGE_STEP)}
+              >
+                Show top 10
+              </button>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

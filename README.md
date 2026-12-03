@@ -1,12 +1,32 @@
-# React + Vite
+# CryptoPlace
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A frontend-only cryptocurrency market tracker built with React, Vite, React Router, and Google Charts, powered directly by the CoinGecko v3 API.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Live Market Rankings:** Top 100 cryptocurrencies ranked by market cap with pagination (`Show more` / `Show top 10`).
+- **Instant Search:** Filter live by coin name or ticker symbol (e.g., `BTC`, `ETH`) with autocomplete suggestions.
+- **Multi-Currency Conversion:** Switch between `USD ($)`, `EUR (€)`, and `INR (₹)` across all prices, metrics, and charts.
+- **Coin Detail & Charts:** Interactive historical price charts (`24H`, `7D`, `10D`, `30D`, `90D`, `1Y`) plus rank, market cap, 24h volume, 24h high/low, all-time high, and circulating supply.
+- **Client-Side Profile Modal:** Save local display preferences in browser `localStorage` with zero backend dependencies.
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
+
+### Optional API Key
+
+CoinGecko public `/api/v3` endpoints work without authentication at standard rate limits. To use a CoinGecko Demo API key:
+
+1. Copy `.env.example` to `.env.local`
+2. Set `VITE_COINGECKO_API_KEY=your_demo_key_here`
+
+## Available Scripts
+
+- `npm run dev` — Start the Vite development server
+- `npm run build` — Build the production bundle to `dist/`
+- `npm run lint` — Run ESLint across the project
+- `npm run preview` — Preview the production build locally

@@ -1,45 +1,58 @@
-import { createContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { fetchMarketCoins } from "../../services/coingecko";
+import { Coincontext } from "./coinContext";
 
-export const Coincontext = createContext();
-
-const CoinContextProvider = (props) => {
-  const [allcoin, setallcoin] = useState([]);
-  const [currency, setcurrency] = useState({
+const CoinContextProvider = ({ children }) => {
+  const [allcoin, setAllcoin] = useState([]);
+  const [currency, setCurrency] = useState({
     name: "usd",
     symbol: "$",
   });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadToken, setReloadToken] = useState(0);
 
-  const fetchallcoin = async () => {
-    const options = {
-      method: "GET",
-      headers: {
-        accept: "application/json",
-        "x-cg-demo-api-key": "CG-5PMW3zw65i7RaicoWBg5UA92",
-      },
-    };
+  const retryFetch = useCallback(() => {
+    setReloadToken((prev) => prev + 1);
+  }, []);
 
-    fetch(
-      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${currency.name}`,
-      options
-    )
-      .then((res) => res.json())
-      .then((res) => setallcoin(res))
-
-      .catch((err) => console.error(err));
-  };
   useEffect(() => {
-    fetchallcoin();
-  }, [currency]);
+    const controller = new AbortController();
 
-  const contextvalue = {
+    async function loadCoins() {
+      setLoading(true);
+      setError("");
+      try {
+        const coins = await fetchMarketCoins(currency.name, {
+          signal: controller.signal,
+        });
+        setAllcoin(coins);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Failed to load market data.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCoins();
+    return () => controller.abort();
+  }, [currency.name, reloadToken]);
+
+  const contextValue = {
     allcoin,
     currency,
-    setcurrency,
+    setcurrency: setCurrency,
+    loading,
+    error,
+    retryFetch,
   };
+
   return (
-    <Coincontext.Provider value={contextvalue}>
-      {props.children}
-    </Coincontext.Provider>
+    <Coincontext.Provider value={contextValue}>{children}</Coincontext.Provider>
   );
 };
 

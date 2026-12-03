@@ -1,8 +1,10 @@
 .footer {
   text-align: center;
-  margin: auto;
+  margin: 0 auto;
   border-top: 1px solid #989898;
-  padding: 15px 0px;
-  max-width: 80%;
+  padding: 18px 16px;
+  width: 80%;
+  max-width: 1000px;
   font-size: 15px;
+  color: #d5d5e0;
 }
