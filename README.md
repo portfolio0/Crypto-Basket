@@ -1,4 +1,4 @@
-# CryptoPlace
+# Crypto-Basket
 
 A frontend-only cryptocurrency market tracker built with React, Vite, React Router, and Google Charts, powered directly by the CoinGecko v3 API.
 

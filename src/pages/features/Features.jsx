@@ -30,7 +30,7 @@ const Features = () => {
       <div className="info-page-header">
         <h1>Built for Fast Crypto Discovery</h1>
         <p>
-          CryptoPlace runs purely in your browser, fetching live market data
+          Crypto-Basket runs purely in your browser, fetching live market data
           directly from CoinGecko with zero server lock-in.
         </p>
       </div>

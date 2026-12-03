@@ -18,7 +18,7 @@ const Navbar = () => {
   const [name, setName] = useState("");
   const [signedUpUser, setSignedUpUser] = useState(() => {
     try {
-      const saved = localStorage.getItem("cryptoplace_user");
+      const saved = localStorage.getItem("crypto-basket_user");
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -71,7 +71,7 @@ const Navbar = () => {
     const profile = { name: trimmedName, email: trimmedEmail };
     setSignedUpUser(profile);
     try {
-      localStorage.setItem("cryptoplace_user", JSON.stringify(profile));
+      localStorage.setItem("crypto-basket_user", JSON.stringify(profile));
     } catch {
       // Ignore storage quota errors in restricted browsing modes
     }
@@ -84,7 +84,7 @@ const Navbar = () => {
   const handleSignOut = () => {
     setSignedUpUser(null);
     try {
-      localStorage.removeItem("cryptoplace_user");
+      localStorage.removeItem("crypto-basket_user");
     } catch {
       // Ignore storage errors
     }
@@ -94,7 +94,7 @@ const Navbar = () => {
     <header className="navbar-wrapper">
       <nav className="navbar" aria-label="Main navigation">
         <Link to="/" className="nav-brand" onClick={() => setMobileMenuOpen(false)}>
-          <img src={NavLogo} className="nav-logo" alt="CryptoPlace logo" />
+          <img src={NavLogo} className="nav-logo" alt="Crypto-Basket logo" />
         </Link>
 
         <ul className="nav-links">
